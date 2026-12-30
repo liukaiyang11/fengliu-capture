@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" aria-label="风柳收集箱">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#172B3A"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" stroke="#F5F4EF" stroke-opacity="0.14" stroke-width="1.5"/>
+  <g transform="translate(11, 11)">
+    <path fill="#F5F4EF" d="M1 4H38L32 12H9ZM9 16H30L24 24H17Z"/>
+    <path fill="#D96C37" d="M17 28H32L24 38Z"/>
+  </g>
+  <circle cx="49" cy="49" r="7" fill="#D96C37"/>
+  <path d="M49 45.5V52.5M45.5 49H52.5" stroke="#F5F4EF" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,27 @@
+{
+  "name": "风柳收集箱 · Fengliu Capture",
+  "short_name": "风柳收集箱",
+  "description": "手机 2 秒扔进风柳创作雷达的极简 PWA 收集箱",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F4EF",
+  "theme_color": "#FAF9F6",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

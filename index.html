@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta id="themeColorMeta" name="theme-color" content="#FAF9F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>风柳收集箱 · Fengliu Capture</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="26" height="26" fill="none" aria-label="风柳骑士">
+          <path fill="var(--fl-logo-ink)" d="M1 4H38L32 12H9ZM9 16H30L24 24H17Z" />
+          <path fill="var(--fl-orange)" d="M17 28H32L24 38Z" />
+        </svg>
+        <div>
+          <div id="topbarTitle" class="brand-title">风柳收集箱</div>
+          <div id="topbarSub" class="brand-sub">2 秒极速入库</div>
+        </div>
+      </div>
+      <button id="connPill" type="button" class="conn-pill">
+        <span class="conn-dot"></span>
+        <span id="connPillText">配置仓库</span>
+      </button>
+    </header>
+
+    <!-- 中间内容区 -->
+    <main class="main">
+      <!-- TAB 1: 收集首页 -->
+      <section id="tab-capture" class="stack">
+        <div class="seg-control">
+          <button id="modeLinkBtn" type="button" class="seg-btn active">🔗 贴链接 / 口令</button>
+          <button id="modeIdeaBtn" type="button" class="seg-btn">💡 随手 Idea</button>
+        </div>
+
+        <div id="pane-link" class="stack">
+          <div class="stack-sm">
+            <div class="row-between">
+              <span class="label">链接或分享口令</span>
+              <button id="pasteBtn" type="button" class="btn-mini">📋 一键粘贴剪贴板</button>
+            </div>
+            <textarea id="linkInput" rows="3" placeholder="粘贴抖音 / 小红书 / X / 知乎口令或链接，或从 App 分享菜单直接打开..."></textarea>
+          </div>
+
+          <div id="detectCard" class="detect-card hidden">
+            <div class="row-between">
+              <span id="detectPlatWrap" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;"></span>
+              <span id="detectMedia" class="badge"></span>
+            </div>
+            <div id="detectTitle" style="font-size:13px;font-weight:700;line-height:1.4;"></div>
+            <div id="detectAuthor" style="font-size:11px;font-family:var(--fl-font-mono);color:var(--fl-muted);"></div>
+          </div>
+
+          <div class="stack-sm">
+            <div class="row-between">
+              <span class="label">顺手批注（可选，帮大模型初筛）</span>
+              <button id="voiceBtnLink" type="button" class="btn-mini">🎙️ 语音说一句</button>
+            </div>
+            <textarea id="linkNote" rows="3" placeholder="不想写可留空；有判断点右上角🎙️边说边转文字..."></textarea>
+          </div>
+
+          <button id="submitLinkBtn" type="button" class="btn-primary">扔进风柳雷达</button>
+        </div>
+
+        <div id="pane-idea" class="stack hidden">
+          <div class="stack-sm">
+            <div class="row-between">
+              <span class="label">一句话标题 / 灵感核心</span>
+              <button id="voiceBtnIdea" type="button" class="btn-mini">🎙️ 语音记录</button>
+            </div>
+            <input id="ideaTitle" type="text" placeholder="比如：ChatCut 分页截断踩坑实录..." />
+          </div>
+
+          <div class="stack-sm">
+            <span class="label">详细想法 / 踩坑细节（可选）</span>
+            <textarea id="ideaBody" rows="5" placeholder="口语化记下关键细节，回电脑直接转成 Build in Public 选题..."></textarea>
+          </div>
+
+          <div class="idea-kind-grid">
+            <button id="ideaKindIdea" type="button" class="kind-chip active">💡 突发 Idea</button>
+            <button id="ideaKindBip" type="button" class="kind-chip">🛠️ 产品踩坑</button>
+          </div>
+
+          <button id="submitIdeaBtn" type="button" class="btn-primary">存为随手灵感</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: 收集队列 -->
+      <section id="tab-queue" class="stack hidden">
+        <div class="row-between">
+          <div class="seg-control" style="width:220px;">
+            <button id="qfPendingBtn" type="button" class="seg-btn active" style="padding:6px 8px;font-size:12px;">待电脑同步</button>
+            <button id="qfSyncedBtn" type="button" class="seg-btn" style="padding:6px 8px;font-size:12px;">已进雷达</button>
+          </div>
+          <button id="refreshQueueBtn" type="button" class="btn-ghost">↻ 刷新</button>
+        </div>
+
+        <div id="queueList" class="stack-sm">
+          <div class="card" style="text-align:center;font-size:13px;color:var(--fl-muted);">加载中...</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 我的 / 设置 -->
+      <section id="tab-settings" class="stack hidden">
+        <div class="card stack-sm">
+          <div style="font-size:14px;font-weight:700;">GitHub 私有同步队列</div>
+          <div class="stack-sm">
+            <label class="label" for="repoInput">私有仓库（owner/repo）</label>
+            <input id="repoInput" type="text" placeholder="liukaiyang11/fengliu-xuanti" />
+          </div>
+          <div class="stack-sm">
+            <label class="label" for="tokenInput">Fine-grained Token（仅需 Issues 读写权限）</label>
+            <input id="tokenInput" type="password" placeholder="github_pat_..." />
+          </div>
+          <button id="saveSettingsBtn" type="button" class="btn-primary" style="margin-top:4px;">
+            保存并测试连通性
+          </button>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span style="font-size:13px;font-weight:700;">外观主题（上下通透联动）</span>
+            <span id="themeCurrentLabel" class="badge">暖纸亮色</span>
+          </div>
+          <div class="theme-grid">
+            <button id="themeBtnLight" type="button" class="kind-chip active">☀️ 暖纸亮色</button>
+            <button id="themeBtnDark" type="button" class="kind-chip">🌙 深邃暗色</button>
+            <button id="themeBtnSystem" type="button" class="kind-chip">📱 跟随系统</button>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span style="font-size:13px;font-weight:700;">离线暂存箱（断网防丢）</span>
+            <span id="outboxCountBadge" class="badge ok">0 条待重发</span>
+          </div>
+          <div style="font-size:12px;color:var(--fl-gray);line-height:1.5;">
+            地铁没信号提交失败时会自动暂存在手机本地，恢复网络后点下方按钮一键补发。
+          </div>
+          <button id="retryOutboxBtn" type="button" class="btn-ghost hidden">
+            立即补发离线暂存素材
+          </button>
+        </div>
+
+        <div class="card stack-sm">
+          <div style="font-size:13px;font-weight:700;">安装为手机小 App</div>
+          <div style="font-size:12px;color:var(--fl-gray);line-height:1.6;">
+            在安卓 Chrome / Edge 右上角菜单点「添加到主屏幕 / 安装应用」，即可全屏无地址栏启动；在抖音 / 小红书 / X 点系统「分享 → 风柳收集箱」即可直接唤起并自动填入。
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部 3-Tab 导航栏 -->
+    <nav class="tabbar">
+      <button id="btab-capture" type="button" class="tab-item active">
+        <span class="tab-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+        </span>
+        <span>收集</span>
+      </button>
+
+      <button id="btab-queue" type="button" class="tab-item">
+        <span class="tab-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+            <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+          </svg>
+          <span id="queueBadge" class="tab-badge hidden">0</span>
+        </span>
+        <span>队列</span>
+      </button>
+
+      <button id="btab-settings" type="button" class="tab-item">
+        <span class="tab-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </span>
+        <span>我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 素材详情抽屉（点击队列卡片查看全文/批注/配图/跳转原帖） -->
+  <div id="detailSheetBackdrop" class="sheet-backdrop hidden">
+    <div id="detailSheetPanel" class="sheet">
+      <div class="row-between">
+        <div id="detailSheetHeader"></div>
+        <button id="detailSheetCloseTop" type="button" class="btn-ghost">关闭</button>
+      </div>
+      <div id="detailSheetBody" class="sheet-scroll"></div>
+      <div id="detailSheetActions" style="display:flex;gap:8px;padding-top:4px;"></div>
+    </div>
+  </div>
+
+  <!-- 事后补批注抽屉 -->
+  <div id="editSheetBackdrop" class="sheet-backdrop hidden">
+    <div id="editSheetPanel" class="sheet">
+      <div class="row-between">
+        <span style="font-size:14px;font-weight:700;">补充 / 修改随手批注</span>
+        <button id="closeEditSheetBtn" type="button" class="btn-ghost">关闭</button>
+      </div>
+      <div id="editSheetTitle" style="font-size:12px;color:var(--fl-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+      <textarea id="editSheetNote" rows="4" placeholder="补充你的思考或切入角度..."></textarea>
+      <div style="display:flex;gap:8px;">
+        <button id="voiceBtnSheet" type="button" class="btn-ghost">🎙️ 语音补充</button>
+        <button id="saveSheetBtn" type="button" class="btn-accent" style="flex:1;">保存并同步到队列</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
